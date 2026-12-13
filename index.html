@@ -106,6 +106,16 @@
         .stats{margin-top:14px;color:#ffd700;font-size:13px;opacity:0.9}
         .status{margin-top:10px;font-size:12px;opacity:0.75;min-height:16px}
         .status.err{color:#ff9a9a;opacity:1}
+
+        /* 挂饰 / 颜色选择 */
+        .pick-area{margin-bottom:22px;max-width:600px;width:100%;text-align:center}
+        .pick-label{font-size:13px;color:#ffd9a0;margin-bottom:8px}
+        .opt-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+        .opt{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:rgba(255,255,255,.15);font-size:19px;cursor:pointer;transition:.15s}
+        .opt.active{border-color:#ffd700;background:rgba(255,215,0,.2);transform:scale(1.1)}
+        .color-row{gap:10px}
+        .copt{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;transition:.15s}
+        .copt.active{border-color:#fff;transform:scale(1.15)}
         @media(max-width:480px){
             .tree-wrap{width:290px;height:440px}
             h1{font-size:24px}
@@ -127,6 +137,31 @@
             <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
             <input id="msgInput" placeholder="写下你的圣诞祝福...">
             <button id="sendBtn">挂上祝福</button>
+        </div>
+
+        <div class="pick-area" id="ornamentPick">
+            <p class="pick-label">选一个挂饰挂到树上：</p>
+            <div class="opt-row">
+                <button type="button" class="opt active" data-type="ball" title="彩球">🔴</button>
+                <button type="button" class="opt" data-type="bell" title="铃铛">🔔</button>
+                <button type="button" class="opt" data-type="gift" title="礼物盒">🎁</button>
+                <button type="button" class="opt" data-type="candy" title="糖果">🍬</button>
+                <button type="button" class="opt" data-type="sock" title="圣诞袜">🧦</button>
+                <button type="button" class="opt" data-type="star" title="星星">⭐</button>
+                <button type="button" class="opt" data-type="hat" title="圣诞老人">🎅</button>
+                <button type="button" class="opt" data-type="snowman" title="雪人">⛄</button>
+                <button type="button" class="opt" data-type="heart" title="爱心">❤️</button>
+                <button type="button" class="opt" data-type="bow" title="蝴蝶结">🎀</button>
+            </div>
+            <div class="opt-row color-row">
+                <button type="button" class="copt active" data-color="#d63031" style="--c:#d63031" title="红色"></button>
+                <button type="button" class="copt" data-color="#e1a828" style="--c:#e1a828" title="金色"></button>
+                <button type="button" class="copt" data-color="#0984e3" style="--c:#0984e3" title="蓝色"></button>
+                <button type="button" class="copt" data-color="#00b894" style="--c:#00b894" title="绿色"></button>
+                <button type="button" class="copt" data-color="#fd79a8" style="--c:#fd79a8" title="粉色"></button>
+                <button type="button" class="copt" data-color="#6c5ce7" style="--c:#6c5ce7" title="紫色"></button>
+                <button type="button" class="copt" data-color="#b2bec3" style="--c:#b2bec3" title="灰色"></button>
+            </div>
         </div>
 
         <div class="tree-wrap" id="treeWrap">
@@ -218,6 +253,23 @@
         // 挂饰轮换配色与造型
         const palette = ["#d63031","#e1a828","#0984e3","#00b894","#fd79a8","#6c5ce7","#b2bec3"];
         const ornamentTypes = ["ball","ball","bell","gift","candy","sock","star","hat","snowman","heart","bow"];
+
+        // 当前选中的挂饰造型与颜色
+        const chosen = {type:"ball", color: palette[0]};
+        document.querySelectorAll("#ornamentPick .opt").forEach(btn=>{
+            btn.onclick = ()=>{
+                document.querySelectorAll("#ornamentPick .opt").forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                chosen.type = btn.dataset.type;
+            };
+        });
+        document.querySelectorAll("#ornamentPick .copt").forEach(btn=>{
+            btn.onclick = ()=>{
+                document.querySelectorAll("#ornamentPick .copt").forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                chosen.color = btn.dataset.color;
+            };
+        });
 
         function setStatus(text, err){
             status.textContent = text;
@@ -363,8 +415,8 @@
             wrap.style.left = pos.leftPct + "%";
             wrap.style.top = pos.topPct + "%";
 
-            const color = palette[index % palette.length];
-            const type = ornamentTypes[index % ornamentTypes.length];
+            const color = item.color || palette[index % palette.length];
+            const type = item.ornament || ornamentTypes[index % ornamentTypes.length];
 
             const str = document.createElement("div"); str.className = "string";
             const body = document.createElement("div"); body.className = "body";
@@ -408,7 +460,7 @@
             if(!val){ alert("请先写一句祝福内容！"); msgInput.focus(); return; }
             busy = true;
             sendBtn.disabled = true;
-            messages.push({text:val, name:name, time:Date.now()});
+            messages.push({text:val, name:name, time:Date.now(), ornament:chosen.type, color:chosen.color});
             if(messages.length > MAX_MSG) messages = messages.slice(-MAX_MSG);
             renderAll();
             msgInput.value = "";
