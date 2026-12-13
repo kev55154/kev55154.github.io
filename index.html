@@ -97,6 +97,7 @@
         }
         .tag .name{display:block;font-weight:bold;color:#c0392b;font-size:11.5px;margin-bottom:2px}
         .tag.locked-tag{color:#9a938a;font-size:11px;text-align:center;padding:6px 10px}
+        .tag.locked-name{color:#6b6358;font-size:11.5px;text-align:center;padding:6px 10px}
         .ornament .del{
             position:absolute;top:-8px;right:-8px;width:19px;height:19px;border:none;border-radius:50%;
             background:#c0392b;color:#fff;font-size:12px;line-height:1;cursor:pointer;
@@ -442,9 +443,14 @@
                 body.classList.add("clickable");
                 body.onclick = ()=>{ tag.style.display = tag.style.display === "none" ? "" : "none"; };
             }else{
-                // 未解锁：外面只显示挂饰图标，不外露任何吊牌；点击图标提示需先解锁
+                // 未解锁：外面只显示挂饰；点击图标只显示是谁挂的（From：名字），祝福正文仍隐藏
+                const nameTag = document.createElement("div");
+                nameTag.className = "tag locked-name";
+                nameTag.textContent = "From：" + (item.name || "神秘人");
+                nameTag.style.display = "none";
                 body.classList.add("clickable");
-                body.onclick = ()=>alert("这份祝福是私密的～\n先点上方「🔒 查看祝福 / 管理」输入口令解锁后再看。");
+                body.onclick = ()=>{ nameTag.style.display = nameTag.style.display === "none" ? "" : "none"; };
+                wrap.appendChild(nameTag);
             }
 
             wrap.appendChild(str);
