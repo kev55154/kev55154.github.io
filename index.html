@@ -66,6 +66,8 @@
             width:2px;height:18px;margin:0 auto;background:linear-gradient(#d9c27a,#b89a4a);
         }
         .ornament .body{display:flex;align-items:center;justify-content:center;margin:0 auto}
+        .ornament .body.clickable{cursor:pointer}
+        .ornament .body.clickable:hover{filter:brightness(1.15)}
         /* 彩球 */
         .ball{
             width:40px;height:40px;border-radius:50%;position:relative;
@@ -424,24 +426,29 @@
             body.appendChild(bodyFor(type, color));
 
             const tag = document.createElement("div"); tag.className = "tag";
-            if(unlocked){
-                const name = document.createElement("span"); name.className = "name";
-                name.textContent = "🎅 " + (item.name || "神秘人");
-                const text = document.createElement("span");
-                text.textContent = item.text;
-                tag.appendChild(name); tag.appendChild(text);
-            }else{
-                tag.textContent = "🔒 私密";
-                tag.classList.add("locked-tag");
-            }
+            const name = document.createElement("span"); name.className = "name";
+            name.textContent = "🎅 " + (item.name || "神秘人");
+            const text = document.createElement("span");
+            text.textContent = item.text;
+            tag.appendChild(name); tag.appendChild(text);
 
             const del = document.createElement("button");
             del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
-            del.onclick = ()=>onDelete(index);
+            del.onclick = (e)=>{ e.stopPropagation(); onDelete(index); };
+
+            if(unlocked){
+                // 已解锁：吊牌直接挂出，点图标可收起/展开
+                wrap.appendChild(tag);
+                body.classList.add("clickable");
+                body.onclick = ()=>{ tag.style.display = tag.style.display === "none" ? "" : "none"; };
+            }else{
+                // 未解锁：外面只显示挂饰图标，不外露任何吊牌；点击图标提示需先解锁
+                body.classList.add("clickable");
+                body.onclick = ()=>alert("这份祝福是私密的～\n先点上方「🔒 查看祝福 / 管理」输入口令解锁后再看。");
+            }
 
             wrap.appendChild(str);
             wrap.appendChild(body);
-            wrap.appendChild(tag);
             wrap.appendChild(del);
             treeWrap.appendChild(wrap);
         }
