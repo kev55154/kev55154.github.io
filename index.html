@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎄 我的圣诞树祝福墙</title>
+    <title>🎄 小蚊子的圣诞树</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif}
         body{
@@ -116,14 +116,14 @@
 </head>
 <body>
     <div class="container">
-        <h1>🎄 我的圣诞树祝福墙</h1>
+        <h1>🎄 小蚊子的圣诞树</h1>
         <p class="subtitle">写下名字和祝福，把心愿挂到圣诞树上，让愿望一起发光 ✨</p>
 
         <div class="lock-bar" id="lockBar">
-            <button id="unlockBtn">🔒 登录后挂祝福 / 管理</button>
-            <span class="lock-hint">查看祝福无需口令</span>
+            <button id="unlockBtn">🔒 管理（删除祝福）</button>
+            <span class="lock-hint">挂祝福无需口令，口令仅用于管理删除</span>
         </div>
-        <div class="input-box locked" id="inputBox">
+        <div class="input-box" id="inputBox">
             <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
             <input id="msgInput" placeholder="写下你的圣诞祝福...">
             <button id="sendBtn">挂上祝福</button>
@@ -225,13 +225,7 @@
         }
 
         function applyUnlockUI(){
-            if(unlocked){
-                inputBox.classList.remove("locked");
-                lockBar.style.display = "none";
-            }else{
-                inputBox.classList.add("locked");
-                lockBar.style.display = "flex";
-            }
+            unlockBtn.textContent = unlocked ? "✅ 管理中（可删除祝福）" : "🔒 管理（删除祝福）";
             renderAll();
         }
 
