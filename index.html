@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 我的圣诞树祝福墙</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif}
+        body{
+            min-height:100vh;
+            background:linear-gradient(180deg,#071026 0%,#14264a 55%,#263a5e 100%);
+            overflow-x:hidden;
+            color:#fff;
+            position:relative;
+        }
+        .snow{
+            position:fixed;top:-10px;color:#fff;font-size:1rem;
+            animation:fall linear infinite;opacity:0.8;pointer-events:none;z-index:1;
+        }
+        @keyframes fall{to{transform:translateY(100vh) rotate(360deg)}}
+        .container{
+            width:100%;min-height:100vh;display:flex;flex-direction:column;
+            align-items:center;padding:30px 15px;position:relative;z-index:2;
+        }
+        h1{
+            color:#ffd700;margin-bottom:8px;
+            text-shadow:0 0 14px #ff7700,0 2px 4px #000;font-size:30px;letter-spacing:2px;
+        }
+        .subtitle{color:#ffd9a0;margin-bottom:25px;font-size:14px;opacity:0.9;text-align:center}
+
+        /* 锁定 / 输入区 */
+        .input-box{display:flex;gap:8px;margin-bottom:24px;max-width:600px;width:100%;flex-wrap:wrap;justify-content:center}
+        .input-box.locked{display:none}
+        .name-input{
+            padding:12px 16px;border-radius:99px;border:none;outline:none;font-size:15px;
+            width:150px;background:rgba(255,255,255,0.92);
+        }
+        #msgInput{
+            flex:1;min-width:200px;padding:12px 16px;border-radius:99px;border:none;
+            outline:none;font-size:15px;background:rgba(255,255,255,0.92);
+        }
+        #sendBtn{
+            padding:12px 24px;border:none;border-radius:99px;
+            background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;font-weight:bold;
+            cursor:pointer;transition:0.2s;box-shadow:0 4px 12px #0005;
+        }
+        #sendBtn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0006}
+        .lock-bar{margin-bottom:24px;display:flex;gap:10px;align-items:center}
+        #unlockBtn{
+            padding:11px 22px;border:none;border-radius:99px;
+            background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;font-weight:bold;
+            cursor:pointer;box-shadow:0 4px 12px #0005;
+        }
+        #unlockBtn:hover{transform:translateY(-2px)}
+        .lock-hint{font-size:12px;opacity:0.7}
+
+        /* 圣诞树区域 */
+        .tree-wrap{position:relative;width:340px;height:520}
+        .tree{width:100%;height:100%;display:flex;align-items:center;justify-content:center;user-select:none}
+        .tree svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #1f7a3c66)}
+
+        /* ===== 祝福挂饰 ===== */
+        .ornament{position:absolute;transform:translateX(-50%);animation:pop 0.4s ease;z-index:3}
+        @keyframes pop{from{opacity:0;transform:translateX(-50%) scale(0.5)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+        .ornament .string{
+            width:2px;height:18px;margin:0 auto;background:linear-gradient(#d9c27a,#b89a4a);
+        }
+        .ornament .body{display:flex;align-items:center;justify-content:center;margin:0 auto}
+        /* 彩球 */
+        .ball{
+            width:40px;height:40px;border-radius:50%;position:relative;
+            background:radial-gradient(circle at 30% 28%,#fff8 0%,transparent 40%),var(--bc);
+            box-shadow:inset -3px -4px 6px #0004,0 2px 5px #0006;
+        }
+        .ball::before{
+            content:"";position:absolute;top:5px;left:9px;width:10px;height:6px;border-radius:50%;
+            background:#ffffffaa;transform:rotate(-25deg);
+        }
+        /* 铃铛 */
+        .bell{width:38px;height:38px}
+        /* 礼物盒 */
+        .gift{width:36px;height:36px;border-radius:5px;position:relative;background:var(--bc);box-shadow:inset -2px -3px 4px #0004}
+        .gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;background:#ffd700;transform:translateX(-50%)}
+        .gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:6px;background:#ffd700;transform:translateY(-50%)}
+        /* 拐杖糖 / 袜子 / 帽 / 雪人 emoji */
+        .candy,.sock,.hat,.snowman{font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px #0005)}
+        /* 星星 / 爱心 / 蝴蝶结 svg 容器 */
+        .star,.heart,.bow{width:38px;height:38px}
+
+        /* 吊牌 */
+        .tag{
+            margin:5px auto 0;max-width:134px;background:#fffdf3;color:#2a2a22;
+            border-radius:9px;padding:7px 10px;box-shadow:0 2px 6px #0006;
+            font-size:12.5px;line-height:1.5;word-break:break-all;position:relative;
+        }
+        .tag .name{display:block;font-weight:bold;color:#c0392b;font-size:11.5px;margin-bottom:2px}
+        .ornament .del{
+            position:absolute;top:-8px;right:-8px;width:19px;height:19px;border:none;border-radius:50%;
+            background:#c0392b;color:#fff;font-size:12px;line-height:1;cursor:pointer;
+            display:none;align-items:center;justify-content:center;box-shadow:0 2px 5px #0006;z-index:5;
+        }
+        .ornament.unlocked .del{display:flex}
+        .ornament .del:hover{background:#922b21}
+
+        .empty-tip{color:#ffd9a0;margin-top:14px;font-size:14px;opacity:0.8}
+        .stats{margin-top:14px;color:#ffd700;font-size:13px;opacity:0.9}
+        .status{margin-top:10px;font-size:12px;opacity:0.75;min-height:16px}
+        .status.err{color:#ff9a9a;opacity:1}
+        @media(max-width:480px){
+            .tree-wrap{width:290px;height:440px}
+            h1{font-size:24px}
+            .name-input{width:100%}
+            .tag{max-width:108px;font-size:11.5px}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎄 我的圣诞树祝福墙</h1>
+        <p class="subtitle">写下名字和祝福，把心愿挂到圣诞树上，让愿望一起发光 ✨</p>
+
+        <div class="lock-bar" id="lockBar">
+            <button id="unlockBtn">🔒 登录后挂祝福 / 管理</button>
+            <span class="lock-hint">查看祝福无需口令</span>
+        </div>
+        <div class="input-box locked" id="inputBox">
+            <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
+            <input id="msgInput" placeholder="写下你的圣诞祝福...">
+            <button id="sendBtn">挂上祝福</button>
+        </div>
+
+        <div class="tree-wrap" id="treeWrap">
+            <div class="tree">
+                <svg viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#2ecc71"/>
+                            <stop offset="55%" stop-color="#27ae60"/>
+                            <stop offset="100%" stop-color="#1e8449"/>
+                        </linearGradient>
+                        <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff7cc"/>
+                            <stop offset="60%" stop-color="#ffd700"/>
+                            <stop offset="100%" stop-color="#e6a800"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- 雪地基座 -->
+                    <ellipse cx="150" cy="404" rx="124" ry="22" fill="#eaf2fb"/>
+                    <ellipse cx="150" cy="398" rx="90" ry="14" fill="#f7fbff"/>
+
+                    <!-- 树干 -->
+                    <rect x="132" y="332" width="36" height="56" fill="#8b5a2b" rx="5"/>
+                    <rect x="132" y="332" width="10" height="56" fill="#a06a38" rx="4"/>
+
+                    <!-- 树冠三层 -->
+                    <path d="M150 52 L92 150 L108 150 L62 235 L82 235 L38 332 L262 332 L218 235 L238 235 L192 150 L208 150 Z"
+                          fill="url(#treeGrad)" stroke="#145a2b" stroke-width="2.5" stroke-linejoin="round"/>
+
+                    <!-- 金色彩带 -->
+                    <path d="M70 180 Q150 205 230 180" fill="none" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.9"/>
+                    <path d="M55 268 Q150 296 245 268" fill="none" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.9"/>
+
+                    <!-- 固定彩灯 -->
+                    <circle cx="150" cy="120" r="5" fill="#e74c3c"/>
+                    <circle cx="112" cy="168" r="5" fill="#f1c40f"/>
+                    <circle cx="188" cy="168" r="5" fill="#3498db"/>
+                    <circle cx="96" cy="228" r="5" fill="#9b59b6"/>
+                    <circle cx="204" cy="228" r="5" fill="#e74c3c"/>
+                    <circle cx="150" cy="252" r="5" fill="#f1c40f"/>
+                    <circle cx="72" cy="296" r="5" fill="#3498db"/>
+                    <circle cx="228" cy="296" r="5" fill="#e84393"/>
+                    <circle cx="120" cy="296" r="5" fill="#f39c12"/>
+                    <circle cx="180" cy="296" r="5" fill="#27ae60"/>
+
+                    <!-- 顶部金星 -->
+                    <polygon points="150,14 159,40 187,40 164,57 173,84 150,67 127,84 136,57 113,40 141,40"
+                             fill="url(#starGlow)" stroke="#c88a00" stroke-width="1.2"/>
+
+                    <!-- 树下礼物盒 -->
+                    <rect x="66" y="378" width="52" height="42" fill="#e74c3c" rx="4"/>
+                    <rect x="66" y="394" width="52" height="7" fill="#ffd700"/>
+                    <rect x="90" y="378" width="7" height="42" fill="#ffd700"/>
+                    <rect x="182" y="384" width="56" height="36" fill="#3498db" rx="4"/>
+                    <rect x="182" y="397" width="56" height="7" fill="#ffd700"/>
+                    <rect x="207" y="384" width="7" height="36" fill="#ffd700"/>
+                </svg>
+            </div>
+        </div>
+
+        <p class="empty-tip" id="emptyTip">还没有祝福，快来挂上第一张吧～</p>
+        <p class="stats" id="stats"></p>
+        <p class="status" id="status"></p>
+    </div>
+
+    <script>
+        const treeWrap = document.getElementById("treeWrap");
+        const msgInput = document.getElementById("msgInput");
+        const nameInput = document.getElementById("nameInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const emptyTip = document.getElementById("emptyTip");
+        const stats = document.getElementById("stats");
+        const status = document.getElementById("status");
+        const lockBar = document.getElementById("lockBar");
+        const unlockBtn = document.getElementById("unlockBtn");
+        const inputBox = document.getElementById("inputBox");
+
+        // ===== 云端存储配置（MantleDB）=====
+        const API_BASE = "https://mantledb.sh/v2/xmaswish-cmw-2026/wishes";
+        const WRITE_KEY = "ab5651b609580550af4ca33ef0f6986ab7334f3906718e4fe889e86228f8e3ea";
+        const ACCESS_PASSWORD = "zywcmw";
+        const MAX_MSG = 80;
+
+        let messages = [];
+        let busy = false;
+        let unlocked = sessionStorage.getItem("xmas_unlocked") === "1";
+
+        // 挂饰轮换配色与造型
+        const palette = ["#d63031","#e1a828","#0984e3","#00b894","#fd79a8","#6c5ce7","#b2bec3"];
+        const ornamentTypes = ["ball","ball","bell","gift","candy","sock","star","hat","snowman","heart","bow"];
+
+        function setStatus(text, err){
+            status.textContent = text;
+            status.className = "status" + (err ? " err" : "");
+        }
+
+        function applyUnlockUI(){
+            if(unlocked){
+                inputBox.classList.remove("locked");
+                lockBar.style.display = "none";
+            }else{
+                inputBox.classList.add("locked");
+                lockBar.style.display = "flex";
+            }
+            renderAll();
+        }
+
+        async function loadMessages(){
+            setStatus("正在同步祝福…");
+            try{
+                const res = await fetch(API_BASE, {cache:"no-store"});
+                if(!res.ok) throw new Error("HTTP "+res.status);
+                const data = await res.json();
+                messages = Array.isArray(data.messages) ? data.messages : [];
+                setStatus("✅ 已和云端同步");
+                renderAll();
+            }catch(e){
+                setStatus("⚠ 云端连接失败，已离线显示本地内容", true);
+                renderAll();
+            }
+        }
+
+        async function pushMessages(){
+            setStatus("正在保存祝福…");
+            const res = await fetch(API_BASE, {
+                method:"POST",
+                headers:{"Content-Type":"application/json","X-Mantle-Key":WRITE_KEY},
+                body: JSON.stringify({messages})
+            });
+            if(!res.ok) throw new Error("HTTP "+res.status);
+            setStatus("✅ 已和云端同步");
+        }
+
+        // 挂饰定位：把祝福分到树冠的三层，按层内数量均匀排布，避免重叠
+        function positionFor(i, total){
+            const layers = 3;
+            const layer = i % layers;
+            const layerIdx = Math.floor(i / layers);
+            const counts = [0,0,0];
+            for(let k=0;k<total;k++) counts[k%layers]++;
+            const bands = [
+                {cy: 132, halfW: 58},
+                {cy: 218, halfW: 82},
+                {cy: 296, halfW: 104}
+            ];
+            const b = bands[layer];
+            const n = counts[layer];
+            let cx;
+            if(n <= 1){
+                cx = 150;
+            }else{
+                cx = 150 - b.halfW + (b.halfW * 2) * (layerIdx / (n - 1));
+            }
+            cx += (Math.random()-0.5) * 10;
+            cx = Math.max(36, Math.min(264, cx));
+            const cy = b.cy + (Math.random()-0.5) * 14;
+            return {leftPct: (cx/300*100), topPct: (cy/450*100)};
+        }
+
+        function renderAll(){
+            document.querySelectorAll(".ornament").forEach(o=>o.remove());
+            messages.forEach((item,i)=>addOrnament(item, i));
+            emptyTip.style.display = messages.length ? "none" : "block";
+            stats.textContent = messages.length ? `已挂上 ${messages.length} 份祝福 🎁` : "";
+        }
+
+        function bodyFor(type, color){
+            if(type === "ball"){
+                const b = document.createElement("div");
+                b.className = "ball"; b.style.setProperty("--bc", color);
+                return b;
+            }
+            if(type === "bell"){
+                const b = document.createElement("div");
+                b.className = "bell";
+                b.innerHTML = `<svg viewBox="0 0 32 32" width="32" height="32">
+                    <path d="M16 5 C10 5 7 11 7 18 L5 24 L27 24 L25 18 C25 11 22 5 16 5 Z" fill="${color}" stroke="#0003" stroke-width="1"/>
+                    <circle cx="16" cy="27" r="2.6" fill="#ffd700"/>
+                    <rect x="13" y="3" width="6" height="3" rx="1.5" fill="#ffd700"/>
+                </svg>`;
+                return b;
+            }
+            if(type === "gift"){
+                const b = document.createElement("div");
+                b.className = "gift"; b.style.setProperty("--bc", color);
+                return b;
+            }
+            if(type === "candy"){
+                const b = document.createElement("div");
+                b.className = "candy"; b.textContent = "🍬";
+                return b;
+            }
+            if(type === "sock"){
+                const b = document.createElement("div");
+                b.className = "sock"; b.textContent = "🧦";
+                return b;
+            }
+            if(type === "hat"){
+                const b = document.createElement("div");
+                b.className = "hat"; b.textContent = "🎅";
+                return b;
+            }
+            if(type === "snowman"){
+                const b = document.createElement("div");
+                b.className = "snowman"; b.textContent = "⛄";
+                return b;
+            }
+            if(type === "star"){
+                const b = document.createElement("div");
+                b.className = "star";
+                b.innerHTML = `<svg viewBox="0 0 38 38" width="38" height="38">
+                    <polygon points="19,4 23,14 34,15 25,22 28,33 19,27 10,33 13,22 4,15 15,14" fill="${color}" stroke="#0003" stroke-width="1"/>
+                </svg>`;
+                return b;
+            }
+            if(type === "heart"){
+                const b = document.createElement("div");
+                b.className = "heart";
+                b.innerHTML = `<svg viewBox="0 0 38 38" width="38" height="38">
+                    <path d="M19 32 C6 22 3 14 8 9 C12 5 17 8 19 12 C21 8 26 5 30 9 C35 14 32 22 19 32 Z" fill="${color}" stroke="#0003" stroke-width="1"/>
+                </svg>`;
+                return b;
+            }
+            // bow 蝴蝶结
+            const b = document.createElement("div");
+            b.className = "bow";
+            b.innerHTML = `<svg viewBox="0 0 38 38" width="38" height="38">
+                <path d="M19 19 L6 9 C3 12 3 20 6 22 Z" fill="${color}"/>
+                <path d="M19 19 L32 9 C35 12 35 20 32 22 Z" fill="${color}"/>
+                <circle cx="19" cy="19" r="4" fill="#ffd700"/>
+            </svg>`;
+            return b;
+        }
+
+        function addOrnament(item, index){
+            const wrap = document.createElement("div");
+            wrap.className = "ornament" + (unlocked ? " unlocked" : "");
+            const pos = positionFor(index, messages.length);
+            wrap.style.left = pos.leftPct + "%";
+            wrap.style.top = pos.topPct + "%";
+
+            const color = palette[index % palette.length];
+            const type = ornamentTypes[index % ornamentTypes.length];
+
+            const str = document.createElement("div"); str.className = "string";
+            const body = document.createElement("div"); body.className = "body";
+            body.appendChild(bodyFor(type, color));
+
+            const tag = document.createElement("div"); tag.className = "tag";
+            const name = document.createElement("span"); name.className = "name";
+            name.textContent = "🎅 " + (item.name || "神秘人");
+            const text = document.createElement("span");
+            text.textContent = item.text;
+            tag.appendChild(name); tag.appendChild(text);
+
+            const del = document.createElement("button");
+            del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
+            del.onclick = ()=>onDelete(index);
+
+            wrap.appendChild(str);
+            wrap.appendChild(body);
+            wrap.appendChild(tag);
+            wrap.appendChild(del);
+            treeWrap.appendChild(wrap);
+        }
+
+        async function onDelete(index){
+            if(busy) return;
+            const item = messages[index];
+            if(!confirm(`确定删除这条祝福吗？\n“${item.text}”`)) return;
+            busy = true;
+            messages.splice(index, 1);
+            renderAll();
+            try{ await pushMessages(); }
+            catch(e){ setStatus("⚠ 删除失败，请检查网络后重试", true); loadMessages(); }
+            busy = false;
+        }
+
+        sendBtn.onclick = async ()=>{
+            if(busy) return;
+            let val = msgInput.value.trim();
+            let name = nameInput.value.trim();
+            if(!name){ alert("请先写上你的名字～"); nameInput.focus(); return; }
+            if(!val){ alert("请先写一句祝福内容！"); msgInput.focus(); return; }
+            busy = true;
+            sendBtn.disabled = true;
+            messages.push({text:val, name:name, time:Date.now()});
+            if(messages.length > MAX_MSG) messages = messages.slice(-MAX_MSG);
+            renderAll();
+            msgInput.value = "";
+            nameInput.value = "";
+            try{ await pushMessages(); }
+            catch(e){ setStatus("⚠ 保存失败，请检查网络后重试", true); }
+            busy = false;
+            sendBtn.disabled = false;
+        };
+        msgInput.onkeydown = (e)=>{ if(e.key === "Enter") sendBtn.click(); };
+
+        unlockBtn.onclick = ()=>{
+            const p = prompt("请输入管理口令：");
+            if(p === null) return;
+            if(p.trim() === ACCESS_PASSWORD){
+                unlocked = true;
+                sessionStorage.setItem("xmas_unlocked", "1");
+                applyUnlockUI();
+            }else{
+                alert("口令不正确，无法操作～");
+            }
+        };
+
+        function createSnow(){
+            const snow = document.createElement("div");
+            snow.className = "snow";
+            snow.innerText = "❄";
+            snow.style.left = Math.random()*100 + "%";
+            snow.style.animationDuration = (4+Math.random()*6)+"s";
+            snow.style.fontSize = (0.7+Math.random()*0.8)+"rem";
+            document.body.appendChild(snow);
+            setTimeout(()=>snow.remove(),10000);
+        }
+        setInterval(createSnow,280);
+
+        applyUnlockUI();
+        loadMessages();
+        setInterval(loadMessages, 20000);
+    </script>
+</body>
+</html>
