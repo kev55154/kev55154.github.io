@@ -94,6 +94,7 @@
             font-size:12.5px;line-height:1.5;word-break:break-all;position:relative;
         }
         .tag .name{display:block;font-weight:bold;color:#c0392b;font-size:11.5px;margin-bottom:2px}
+        .tag.locked-tag{color:#9a938a;font-size:11px;text-align:center;padding:6px 10px}
         .ornament .del{
             position:absolute;top:-8px;right:-8px;width:19px;height:19px;border:none;border-radius:50%;
             background:#c0392b;color:#fff;font-size:12px;line-height:1;cursor:pointer;
@@ -130,8 +131,8 @@
         <p class="subtitle">写下名字和祝福，把心愿挂到圣诞树上，让愿望一起发光 ✨</p>
 
         <div class="lock-bar" id="lockBar">
-            <button id="unlockBtn">🔒 管理（删除祝福）</button>
-            <span class="lock-hint">挂祝福无需口令，口令仅用于管理删除</span>
+            <button id="unlockBtn">🔒 查看祝福 / 管理</button>
+            <span class="lock-hint">礼物公开可见，祝福内容需口令查看</span>
         </div>
         <div class="input-box" id="inputBox">
             <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
@@ -277,7 +278,7 @@
         }
 
         function applyUnlockUI(){
-            unlockBtn.textContent = unlocked ? "✅ 管理中（可删除祝福）" : "🔒 管理（删除祝福）";
+            unlockBtn.textContent = unlocked ? "✅ 已解锁（可查看 / 删除）" : "🔒 查看祝福 / 管理";
             renderAll();
         }
 
@@ -423,11 +424,16 @@
             body.appendChild(bodyFor(type, color));
 
             const tag = document.createElement("div"); tag.className = "tag";
-            const name = document.createElement("span"); name.className = "name";
-            name.textContent = "🎅 " + (item.name || "神秘人");
-            const text = document.createElement("span");
-            text.textContent = item.text;
-            tag.appendChild(name); tag.appendChild(text);
+            if(unlocked){
+                const name = document.createElement("span"); name.className = "name";
+                name.textContent = "🎅 " + (item.name || "神秘人");
+                const text = document.createElement("span");
+                text.textContent = item.text;
+                tag.appendChild(name); tag.appendChild(text);
+            }else{
+                tag.textContent = "🔒 私密";
+                tag.classList.add("locked-tag");
+            }
 
             const del = document.createElement("button");
             del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
