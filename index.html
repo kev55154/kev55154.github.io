@@ -227,7 +227,7 @@
         <div class="lock-bar" id="lockBar">
             <button id="unlockBtn">🔒 查看祝福 / 管理</button>
             <span class="lock-hint">礼物公开可见，祝福内容需口令查看</span>
-            <button id="musicBtn" class="music-btn" title="背景音乐">🎵</button>
+            <button id="musicBtn" class="music-btn" title="播放背景音乐">🔇</button>
         </div>
         <div class="input-box" id="inputBox">
             <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
@@ -770,13 +770,13 @@
 
         // ===== 背景音乐（圣诞歌曲循环播放，低音量）=====
         const bgm = document.getElementById("bgm");
-        bgm.volume = 0.3;
+        bgm.volume = 0.18;
         let musicOn = false;
 
         function setMusicUI(on){
             musicOn = on;
             musicBtn.classList.toggle("playing", on);
-            musicBtn.textContent = on ? "🔇" : "🎵";
+            musicBtn.textContent = on ? "🔊" : "🔇";
             musicBtn.title = on ? "关闭背景音乐" : "播放背景音乐";
         }
 
