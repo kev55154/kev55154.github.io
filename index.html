@@ -352,6 +352,8 @@
         </div>
     </div>
 
+    <audio id="bgm" src="xmas-music.mp3" loop preload="auto"></audio>
+
     <script>
         const treeWrap = document.getElementById("treeWrap");
         const msgInput = document.getElementById("msgInput");
@@ -764,56 +766,25 @@
         }
         createStars();
 
-        // ===== 背景音乐（WebAudio 合成，无需外部音频文件）=====
-        let audioCtx = null, masterGain = null, musicOn = false, musicTimer = null;
-        const BEAT = 0.28;
-        const MELODY = [
-            [329.63,1],[329.63,1],[329.63,1.5],
-            [329.63,1],[329.63,1],[329.63,1.5],
-            [329.63,1],[392.00,1],[261.63,1.5],[293.66,0.5],[329.63,2],
-            [349.23,1],[349.23,1],[349.23,1.5],[349.23,0.5],[349.23,1],
-            [329.63,1],[329.63,1],[329.63,1],[329.63,0.5],[329.63,0.5],
-            [293.66,1],[293.66,1],[329.63,1.5],[293.66,0.5],[392.00,2]
-        ];
-        function playNote(freq, start, dur, vol, type){
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = type || "triangle"; o.frequency.value = freq;
-            g.gain.setValueAtTime(0.0001, start);
-            g.gain.exponentialRampToValueAtTime(vol, start+0.04);
-            g.gain.exponentialRampToValueAtTime(0.0001, start+dur*BEAT);
-            o.connect(g); g.connect(masterGain);
-            o.start(start); o.stop(start+dur*BEAT+0.05);
-        }
-        function scheduleMusic(){
-            let t = audioCtx.currentTime + 0.12; let i = 0;
-            const loop = ()=>{
-                if(!musicOn) return;
-                const [f,d] = MELODY[i % MELODY.length];
-                playNote(f, t, d, 0.22, "triangle");
-                playNote(f*2, t, d*0.5, 0.05, "sine");
-                t += d*BEAT; i++;
-                musicTimer = setTimeout(loop, d*BEAT*1000);
-            };
-            loop();
-        }
-        musicBtn.onclick = async ()=>{
-            if(!audioCtx){
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                masterGain = audioCtx.createGain();
-                masterGain.gain.gain.value = 0.7;
-                masterGain.connect(audioCtx.destination);
-            }
-            musicOn = !musicOn;
-            if(musicOn){
+        // ===== 背景音乐（圣诞歌曲循环播放，低音量）=====
+        const bgm = document.getElementById("bgm");
+        bgm.volume = 0.3;
+        let musicOn = false;
+        musicBtn.onclick = ()=>{
+            if(!musicOn){
+                const p = bgm.play();
+                if(p && p.catch) p.catch(()=>{});
+                musicOn = true;
                 musicBtn.classList.add("playing"); musicBtn.textContent = "🔇";
-                try{ if(audioCtx.state === "suspended") await audioCtx.resume(); }catch(e){}
-                scheduleMusic();
             }else{
+                bgm.pause();
+                musicOn = false;
                 musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵";
-                clearTimeout(musicTimer);
             }
         };
+        bgm.addEventListener("pause", ()=>{
+            if(musicOn && bgm.ended){ musicOn = false; musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵"; }
+        });
 
         applyUnlockUI();
         loadMessages();
