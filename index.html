@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
     <title>🎄 小蚊子的圣诞树</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif}
@@ -352,7 +354,7 @@
         </div>
     </div>
 
-    <audio id="bgm" src="xmas-music.mp3" loop preload="auto"></audio>
+    <audio id="bgm" src="xmas-music.mp3?v=2" loop preload="auto"></audio>
 
     <script>
         const treeWrap = document.getElementById("treeWrap");
@@ -770,21 +772,45 @@
         const bgm = document.getElementById("bgm");
         bgm.volume = 0.3;
         let musicOn = false;
-        musicBtn.onclick = ()=>{
-            if(!musicOn){
-                const p = bgm.play();
-                if(p && p.catch) p.catch(()=>{});
-                musicOn = true;
-                musicBtn.classList.add("playing"); musicBtn.textContent = "🔇";
-            }else{
-                bgm.pause();
-                musicOn = false;
-                musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵";
+
+        function setMusicUI(on){
+            musicOn = on;
+            musicBtn.classList.toggle("playing", on);
+            musicBtn.textContent = on ? "🔇" : "🎵";
+            musicBtn.title = on ? "关闭背景音乐" : "播放背景音乐";
+        }
+
+        async function startMusic(){
+            try{
+                if(bgm.paused){
+                    const p = bgm.play();
+                    if(p) await p;
+                }
+                setMusicUI(true);
+                return true;
+            }catch(e){
+                setMusicUI(false);
+                return false;
             }
+        }
+        function stopMusic(){
+            bgm.pause();
+            setMusicUI(false);
+        }
+
+        musicBtn.onclick = ()=>{ musicOn ? stopMusic() : startMusic(); };
+
+        // 首次与页面交互时尝试自动播放（绕过浏览器自动播放限制）
+        const autoplayOnce = async ()=>{
+            if(!musicOn) await startMusic();
+            document.removeEventListener("click", autoplayOnce);
+            document.removeEventListener("touchstart", autoplayOnce);
         };
-        bgm.addEventListener("pause", ()=>{
-            if(musicOn && bgm.ended){ musicOn = false; musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵"; }
-        });
+        document.addEventListener("click", autoplayOnce);
+        document.addEventListener("touchstart", autoplayOnce);
+
+        bgm.addEventListener("error", ()=>{ setMusicUI(false); });
+        bgm.addEventListener("pause", ()=>{ if(musicOn && bgm.ended) setMusicUI(false); });
 
         applyUnlockUI();
         loadMessages();
