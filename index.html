@@ -45,7 +45,15 @@
             cursor:pointer;transition:0.2s;box-shadow:0 4px 12px #0005;
         }
         #sendBtn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0006}
-        .lock-bar{margin-bottom:24px;display:flex;gap:10px;align-items:center}
+        .lock-bar{margin-bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+        .anon-row{display:flex;gap:7px;align-items:center;font-size:13px;color:#ffd9a0;cursor:pointer;user-select:none}
+        .anon-row input{width:15px;height:15px;accent-color:#e74c3c;cursor:pointer}
+        .music-btn{
+            width:40px;height:40px;border:none;border-radius:50%;cursor:pointer;font-size:18px;
+            background:rgba(255,255,255,.15);color:#fff;box-shadow:0 2px 8px #0005;transition:.15s;
+        }
+        .music-btn:hover{transform:scale(1.08);background:rgba(255,255,255,.25)}
+        .music-btn.playing{background:linear-gradient(135deg,#e74c3c,#c0392b)}
         #unlockBtn{
             padding:11px 22px;border:none;border-radius:99px;
             background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;font-weight:bold;
@@ -55,9 +63,31 @@
         .lock-hint{font-size:12px;opacity:0.7}
 
         /* 圣诞树区域 */
-        .tree-wrap{position:relative;width:340px;height:520}
+        .tree-wrap{position:relative;width:430px;height:620}
         .tree{width:100%;height:100%;display:flex;align-items:center;justify-content:center;user-select:none}
-        .tree svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #1f7a3c66)}
+        .tree svg{width:100%;height:100%;filter:drop-shadow(0 0 22px #1f7a3c80)}
+
+        /* 星空背景 */
+        .stars{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+        .star-dot{position:absolute;color:#fff;border-radius:50%;background:#fff;
+            animation:twinkle ease-in-out infinite}
+        @keyframes twinkle{0%,100%{opacity:0.15;transform:scale(0.8)}50%{opacity:0.9;transform:scale(1.15)}}
+
+        /* 彩灯呼吸闪烁 */
+        .bulb{animation:bulbGlow 1.6s ease-in-out infinite;transform-origin:center}
+        @keyframes bulbGlow{
+            0%,100%{opacity:0.55;filter:drop-shadow(0 0 2px currentColor)}
+            50%{opacity:1;filter:drop-shadow(0 0 7px currentColor)}
+        }
+
+        /* 挂饰轻轻摇摆 */
+        .ornament{animation:sway 3.4s ease-in-out infinite}
+        @keyframes sway{
+            0%,100%{transform:translateX(-50%) rotate(-2.5deg)}
+            50%{transform:translateX(-50%) rotate(2.5deg)}
+        }
+        .ornament .body{transform-origin:top center}
+        @media(prefers-reduced-motion:reduce){.ornament,.bulb,.star-dot{animation:none}}
 
         /* ===== 祝福挂饰 ===== */
         .ornament{position:absolute;transform:translateX(-50%);animation:pop 0.4s ease;z-index:3}
@@ -65,7 +95,8 @@
         .ornament .string{
             width:2px;height:18px;margin:0 auto;background:linear-gradient(#d9c27a,#b89a4a);
         }
-        .ornament .body{display:flex;align-items:center;justify-content:center;margin:0 auto}
+        .ornament .body{display:flex;align-items:center;justify-content:center;margin:0 auto;animation:pop 0.4s ease}
+        @keyframes pop{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
         .ornament .body.clickable{cursor:pointer}
         .ornament .body.clickable:hover{filter:brightness(1.15)}
         /* 彩球 */
@@ -91,11 +122,21 @@
 
         /* 吊牌 */
         .tag{
-            margin:5px auto 0;max-width:134px;background:#fffdf3;color:#2a2a22;
-            border-radius:9px;padding:7px 10px;box-shadow:0 2px 6px #0006;
-            font-size:12.5px;line-height:1.5;word-break:break-all;position:relative;
+            margin:6px auto 0;max-width:140px;background:linear-gradient(160deg,#fffdf6 0%,#fff3dd 100%);
+            color:#2a2a22;border:1px solid #e9d9b0;border-radius:12px;padding:9px 11px;
+            box-shadow:0 3px 10px #0007,inset 0 1px 0 #fff;
+            font-size:12.5px;line-height:1.55;word-break:break-all;position:relative;
         }
-        .tag .name{display:block;font-weight:bold;color:#c0392b;font-size:11.5px;margin-bottom:2px}
+        .tag::before{
+            content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+            width:18px;height:10px;background:#d9c27a;border-radius:3px;box-shadow:0 1px 2px #0005;
+        }
+        .tag .name{display:block;font-weight:bold;color:#c0392b;font-size:11.5px;margin-bottom:3px;letter-spacing:.5px}
+        .tag .reply{
+            display:block;margin-top:5px;padding-top:5px;border-top:1px dashed #e2cfa0;
+            color:#8a6d1f;font-size:11.5px;font-style:italic;
+        }
+        .tag .reply b{color:#b8860b;font-style:normal}
         .tag.locked-tag{color:#9a938a;font-size:11px;text-align:center;padding:6px 10px}
         .tag.locked-name{color:#6b6358;font-size:11.5px;text-align:center;padding:6px 10px}
         .ornament .del{
@@ -121,14 +162,15 @@
         .copt{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;transition:.15s}
         .copt.active{border-color:#fff;transform:scale(1.15)}
         @media(max-width:480px){
-            .tree-wrap{width:290px;height:440px}
+            .tree-wrap{width:340px;height:490px}
             h1{font-size:24px}
             .name-input{width:100%}
-            .tag{max-width:108px;font-size:11.5px}
+            .tag{max-width:112px;font-size:11.5px}
         }
     </style>
 </head>
 <body>
+    <div class="stars" id="stars"></div>
     <div class="container">
         <h1>🎄 小蚊子的圣诞树</h1>
         <p class="subtitle">写下名字和祝福，把心愿挂到圣诞树上，让愿望一起发光 ✨</p>
@@ -136,9 +178,11 @@
         <div class="lock-bar" id="lockBar">
             <button id="unlockBtn">🔒 查看祝福 / 管理</button>
             <span class="lock-hint">礼物公开可见，祝福内容需口令查看</span>
+            <button id="musicBtn" class="music-btn" title="背景音乐">🎵</button>
         </div>
         <div class="input-box" id="inputBox">
             <input class="name-input" id="nameInput" placeholder="你的名字（必填）">
+            <label class="anon-row"><input type="checkbox" id="anonCheck">匿名发布</label>
             <input id="msgInput" placeholder="写下你的圣诞祝福...">
             <button id="sendBtn">挂上祝福</button>
         </div>
@@ -201,16 +245,16 @@
                     <path d="M55 268 Q150 296 245 268" fill="none" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.9"/>
 
                     <!-- 固定彩灯 -->
-                    <circle cx="150" cy="120" r="5" fill="#e74c3c"/>
-                    <circle cx="112" cy="168" r="5" fill="#f1c40f"/>
-                    <circle cx="188" cy="168" r="5" fill="#3498db"/>
-                    <circle cx="96" cy="228" r="5" fill="#9b59b6"/>
-                    <circle cx="204" cy="228" r="5" fill="#e74c3c"/>
-                    <circle cx="150" cy="252" r="5" fill="#f1c40f"/>
-                    <circle cx="72" cy="296" r="5" fill="#3498db"/>
-                    <circle cx="228" cy="296" r="5" fill="#e84393"/>
-                    <circle cx="120" cy="296" r="5" fill="#f39c12"/>
-                    <circle cx="180" cy="296" r="5" fill="#27ae60"/>
+                    <circle class="bulb" cx="150" cy="120" r="5" fill="#e74c3c" style="animation-delay:0s"/>
+                    <circle class="bulb" cx="112" cy="168" r="5" fill="#f1c40f" style="animation-delay:.2s"/>
+                    <circle class="bulb" cx="188" cy="168" r="5" fill="#3498db" style="animation-delay:.4s"/>
+                    <circle class="bulb" cx="96" cy="228" r="5" fill="#9b59b6" style="animation-delay:.6s"/>
+                    <circle class="bulb" cx="204" cy="228" r="5" fill="#e74c3c" style="animation-delay:.8s"/>
+                    <circle class="bulb" cx="150" cy="252" r="5" fill="#f1c40f" style="animation-delay:1s"/>
+                    <circle class="bulb" cx="72" cy="296" r="5" fill="#3498db" style="animation-delay:1.2s"/>
+                    <circle class="bulb" cx="228" cy="296" r="5" fill="#e84393" style="animation-delay:1.4s"/>
+                    <circle class="bulb" cx="120" cy="296" r="5" fill="#f39c12" style="animation-delay:.3s"/>
+                    <circle class="bulb" cx="180" cy="296" r="5" fill="#27ae60" style="animation-delay:.7s"/>
 
                     <!-- 顶部金星 -->
                     <polygon points="150,14 159,40 187,40 164,57 173,84 150,67 127,84 136,57 113,40 141,40"
@@ -243,6 +287,19 @@
         const lockBar = document.getElementById("lockBar");
         const unlockBtn = document.getElementById("unlockBtn");
         const inputBox = document.getElementById("inputBox");
+        const anonCheck = document.getElementById("anonCheck");
+        const musicBtn = document.getElementById("musicBtn");
+        const starsBox = document.getElementById("stars");
+
+        // 小蚊子随机回祝语（“小蚊子祝你：” + 下句）
+        const REPLIES = [
+            "平安喜乐，万事顺遂", "所愿皆所得，所行皆坦途", "新的一年笑容常在，好运常伴",
+            "学业进步，心想事成", "身边常有温暖，梦里总有星光", "圣诞节快乐，天天都开心",
+            "福气满满，惊喜连连", "所求皆如愿，所遇皆温柔", "岁岁平安，年年欢喜",
+            "努力都有回报，日子闪闪发光", "健康快乐，被爱包围", "前路光明，好运不停",
+            "吃好睡好，烦恼全消", "冬天不冷，暖意常在", "心愿成真，步步高升", "冬日可爱，万事胜意"
+        ];
+        const ANON_NAME = "一个神秘的人";
 
         // ===== 云端存储配置（MantleDB）=====
         const API_BASE = "https://mantledb.sh/v2/xmaswish-cmw-2026/wishes";
@@ -432,6 +489,12 @@
             const text = document.createElement("span");
             text.textContent = item.text;
             tag.appendChild(name); tag.appendChild(text);
+            if(item.reply){
+                const reply = document.createElement("span"); reply.className = "reply";
+                const rb = document.createElement("b"); rb.textContent = "小蚊子祝你：";
+                reply.appendChild(rb); reply.appendChild(document.createTextNode(item.reply));
+                tag.appendChild(reply);
+            }
 
             const del = document.createElement("button");
             del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
@@ -471,15 +534,40 @@
             busy = false;
         }
 
+        // 匿名勾选联动：勾选后隐藏/禁用名字框，统一显示“一个神秘的人”
+        anonCheck.onchange = ()=>{
+            if(anonCheck.checked){
+                nameInput.value = "";
+                nameInput.disabled = true;
+                nameInput.placeholder = "已匿名：一个神秘的人";
+            }else{
+                nameInput.disabled = false;
+                nameInput.placeholder = "你的名字（必填）";
+                nameInput.focus();
+            }
+        };
+
         sendBtn.onclick = async ()=>{
             if(busy) return;
             let val = msgInput.value.trim();
-            let name = nameInput.value.trim();
-            if(!name){ alert("请先写上你的名字～"); nameInput.focus(); return; }
+            let name;
+            if(anonCheck.checked){
+                name = ANON_NAME;
+            }else{
+                name = nameInput.value.trim();
+                if(!name){ alert("请先写上你的名字，或勾选匿名发布～"); nameInput.focus(); return; }
+            }
             if(!val){ alert("请先写一句祝福内容！"); msgInput.focus(); return; }
             busy = true;
             sendBtn.disabled = true;
-            messages.push({text:val, name:name, time:Date.now(), ornament:chosen.type, color:chosen.color});
+            // 随机挑一句小蚊子回祝，尽量不和上一条重复
+            let reply = REPLIES[Math.floor(Math.random()*REPLIES.length)];
+            const last = messages[messages.length-1];
+            if(last && last.reply === reply && REPLIES.length > 1){
+                reply = REPLIES[(REPLIES.indexOf(reply)+1) % REPLIES.length];
+            }
+            messages.push({text:val, name:name, reply:reply, anonymous:anonCheck.checked,
+                time:Date.now(), ornament:chosen.type, color:chosen.color});
             if(messages.length > MAX_MSG) messages = messages.slice(-MAX_MSG);
             renderAll();
             msgInput.value = "";
@@ -514,6 +602,72 @@
             setTimeout(()=>snow.remove(),10000);
         }
         setInterval(createSnow,280);
+
+        // ===== 夜空星星 =====
+        function createStars(){
+            for(let i=0;i<60;i++){
+                const s = document.createElement("div");
+                s.className = "star-dot";
+                const size = Math.random()*2.2 + 0.8;
+                s.style.width = size+"px"; s.style.height = size+"px";
+                s.style.left = Math.random()*100+"%";
+                s.style.top = Math.random()*100+"%";
+                s.style.animationDuration = (2+Math.random()*3)+"s";
+                s.style.animationDelay = (Math.random()*3)+"s";
+                starsBox.appendChild(s);
+            }
+        }
+        createStars();
+
+        // ===== 背景音乐（WebAudio 合成，无需外部音频文件）=====
+        let audioCtx = null, masterGain = null, musicOn = false, musicTimer = null;
+        const BEAT = 0.30;
+        const MELODY = [
+            [329.63,1],[329.63,1],[329.63,1.5],
+            [329.63,1],[329.63,1],[329.63,1.5],
+            [329.63,1],[392.00,1],[261.63,1.5],[293.66,0.5],[329.63,2],
+            [349.23,1],[349.23,1],[349.23,1.5],[349.23,0.5],[349.23,1],
+            [329.63,1],[329.63,1],[329.63,1],[329.63,0.5],[329.63,0.5],
+            [293.66,1],[293.66,1],[329.63,1.5],[293.66,0.5],[392.00,2]
+        ];
+        function playNote(freq, start, dur){
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle"; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.0001, start);
+            g.gain.exponentialRampToValueAtTime(0.16, start+0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, start+dur*BEAT);
+            o.connect(g); g.connect(masterGain);
+            o.start(start); o.stop(start+dur*BEAT+0.05);
+        }
+        function scheduleMusic(){
+            let t = audioCtx.currentTime + 0.1; let i = 0;
+            const loop = ()=>{
+                if(!musicOn) return;
+                const [f,d] = MELODY[i % MELODY.length];
+                playNote(f, t, d);
+                t += d*BEAT; i++;
+                musicTimer = setTimeout(loop, d*BEAT*1000);
+            };
+            loop();
+        }
+        musicBtn.onclick = ()=>{
+            if(!audioCtx){
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.gain.value = 0.9;
+                masterGain.connect(audioCtx.destination);
+            }
+            if(audioCtx.state === "suspended") audioCtx.resume();
+            musicOn = !musicOn;
+            if(musicOn){
+                musicBtn.classList.add("playing"); musicBtn.textContent = "🔇";
+                scheduleMusic();
+            }else{
+                musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵";
+                clearTimeout(musicTimer);
+            }
+        };
 
         applyUnlockUI();
         loadMessages();
