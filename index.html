@@ -152,6 +152,53 @@
         .status{margin-top:10px;font-size:12px;opacity:0.75;min-height:16px}
         .status.err{color:#ff9a9a;opacity:1}
 
+        /* ===== 树下礼物箱（收纳历史祝福）===== */
+        #giftBox{cursor:pointer;transition:filter .2s ease}
+        #giftBox:hover{filter:brightness(1.15) drop-shadow(0 0 8px #ffd70088)}
+        .gift-badge{
+            position:absolute;top:-8px;right:-10px;min-width:20px;height:20px;padding:0 5px;
+            border-radius:99px;background:#e74c3c;color:#fff;font-size:11.5px;font-weight:bold;
+            display:none;align-items:center;justify-content:center;box-shadow:0 2px 5px #0006;z-index:4;
+        }
+        .gift-badge.show{display:flex}
+        .gift-hint{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);
+            font-size:11px;color:#ffd9a0;white-space:nowrap;opacity:0;transition:opacity .2s}
+        #giftBox:hover .gift-hint{opacity:1}
+
+        /* ===== 礼物箱弹窗 ===== */
+        .modal-mask{
+            position:fixed;inset:0;background:#000a;z-index:50;display:none;
+            align-items:center;justify-content:center;padding:20px;
+        }
+        .modal-mask.show{display:flex}
+        .modal-card{
+            width:100%;max-width:420px;max-height:78vh;display:flex;flex-direction:column;
+            background:linear-gradient(165deg,#fffdf6,#fff1da);border-radius:18px;overflow:hidden;
+            box-shadow:0 12px 40px #000a;color:#2a2a22;
+        }
+        .modal-head{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:16px 18px 10px;border-bottom:1px solid #ecd9ad;
+        }
+        .modal-head h3{font-size:16px;color:#b8860b;letter-spacing:.5px}
+        .modal-close{
+            width:30px;height:30px;border:none;border-radius:50%;cursor:pointer;font-size:15px;
+            background:#f1e4c2;color:#7a5a10;display:flex;align-items:center;justify-content:center;
+        }
+        .modal-close:hover{background:#e7d3a3}
+        .arch-list{overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+        .arch-item{
+            background:#fff;border:1px solid #eee2c6;border-radius:12px;padding:10px 12px;
+            box-shadow:0 2px 6px #0002;
+        }
+        .arch-item .a-name{font-weight:bold;color:#c0392b;font-size:12px;margin-bottom:3px}
+        .arch-item .a-text{font-size:12.5px;line-height:1.55;word-break:break-all}
+        .arch-item .a-reply{margin-top:4px;padding-top:4px;border-top:1px dashed #e2cfa0;
+            color:#8a6d1f;font-size:11.5px;font-style:italic}
+        .arch-item .a-reply b{color:#b8860b;font-style:normal}
+        .arch-item .a-time{margin-top:4px;font-size:10.5px;color:#9a938a}
+        .arch-empty{padding:24px;text-align:center;color:#9a938a;font-size:13px}
+
         /* 挂饰 / 颜色选择 */
         .pick-area{margin-bottom:22px;max-width:600px;width:100%;text-align:center}
         .pick-label{font-size:13px;color:#ffd9a0;margin-bottom:8px}
@@ -235,10 +282,21 @@
                     <!-- 树干 -->
                     <rect x="132" y="332" width="36" height="56" fill="#8b5a2b" rx="5"/>
                     <rect x="132" y="332" width="10" height="56" fill="#a06a38" rx="4"/>
+                    <line x1="146" y1="338" x2="146" y2="382" stroke="#6e441f" stroke-width="1.4" opacity="0.7"/>
+                    <line x1="158" y1="338" x2="158" y2="382" stroke="#6e441f" stroke-width="1.4" opacity="0.5"/>
+                    <line x1="138" y1="344" x2="138" y2="378" stroke="#6e441f" stroke-width="1.2" opacity="0.5"/>
 
                     <!-- 树冠三层 -->
                     <path d="M150 52 L92 150 L108 150 L62 235 L82 235 L38 332 L262 332 L218 235 L238 235 L192 150 L208 150 Z"
                           fill="url(#treeGrad)" stroke="#145a2b" stroke-width="2.5" stroke-linejoin="round"/>
+
+                    <!-- 树冠积雪点缀 -->
+                    <g fill="#ffffff" opacity="0.85">
+                        <circle cx="100" cy="152" r="3.2"/><circle cx="196" cy="150" r="2.6"/>
+                        <circle cx="78" cy="236" r="3"/><circle cx="222" cy="234" r="2.8"/>
+                        <circle cx="58" cy="312" r="3.2"/><circle cx="244" cy="310" r="3"/>
+                        <circle cx="132" cy="96" r="2.4"/><circle cx="172" cy="104" r="2.2"/>
+                    </g>
 
                     <!-- 金色彩带 -->
                     <path d="M70 180 Q150 205 230 180" fill="none" stroke="#ffd700" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.9"/>
@@ -260,20 +318,38 @@
                     <polygon points="150,14 159,40 187,40 164,57 173,84 150,67 127,84 136,57 113,40 141,40"
                              fill="url(#starGlow)" stroke="#c88a00" stroke-width="1.2"/>
 
-                    <!-- 树下礼物盒 -->
-                    <rect x="66" y="378" width="52" height="42" fill="#e74c3c" rx="4"/>
-                    <rect x="66" y="394" width="52" height="7" fill="#ffd700"/>
-                    <rect x="90" y="378" width="7" height="42" fill="#ffd700"/>
-                    <rect x="182" y="384" width="56" height="36" fill="#3498db" rx="4"/>
-                    <rect x="182" y="397" width="56" height="7" fill="#ffd700"/>
-                    <rect x="207" y="384" width="7" height="36" fill="#ffd700"/>
+                    <!-- 树下礼物盒（左：装饰盒） -->
+                    <rect x="60" y="380" width="52" height="40" fill="#e74c3c" rx="5"/>
+                    <rect x="60" y="395" width="52" height="7" fill="#ffd700"/>
+                    <rect x="81" y="380" width="7" height="40" fill="#ffd700"/>
+                    <rect x="60" y="380" width="52" height="8" fill="#ffffff22" rx="5"/>
+                    <!-- 右：收纳祝福的礼物箱（可点击） -->
+                    <g id="giftBox">
+                        <rect x="184" y="382" width="58" height="38" fill="#3498db" rx="5"/>
+                        <rect x="184" y="396" width="58" height="7" fill="#ffd700"/>
+                        <rect x="209" y="382" width="7" height="38" fill="#ffd700"/>
+                        <rect x="184" y="382" width="58" height="8" fill="#ffffff26" rx="5"/>
+                        <text x="213" y="407" text-anchor="middle" font-size="13" fill="#fff">🎁</text>
+                    </g>
                 </svg>
             </div>
+            <span class="gift-badge" id="giftBadge"></span>
         </div>
 
         <p class="empty-tip" id="emptyTip">还没有祝福，快来挂上第一张吧～</p>
         <p class="stats" id="stats"></p>
         <p class="status" id="status"></p>
+    </div>
+
+    <!-- 礼物箱弹窗 -->
+    <div class="modal-mask" id="giftModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>🎁 礼物箱 · 收纳的祝福</h3>
+                <button class="modal-close" id="modalClose" title="关闭">✕</button>
+            </div>
+            <div class="arch-list" id="archList"></div>
+        </div>
     </div>
 
     <script>
@@ -290,6 +366,11 @@
         const anonCheck = document.getElementById("anonCheck");
         const musicBtn = document.getElementById("musicBtn");
         const starsBox = document.getElementById("stars");
+        const giftBox = document.getElementById("giftBox");
+        const giftBadge = document.getElementById("giftBadge");
+        const giftModal = document.getElementById("giftModal");
+        const archList = document.getElementById("archList");
+        const modalClose = document.getElementById("modalClose");
 
         // 小蚊子随机回祝语（“小蚊子祝你：” + 下句）
         const REPLIES = [
@@ -305,7 +386,8 @@
         const API_BASE = "https://mantledb.sh/v2/xmaswish-cmw-2026/wishes";
         const WRITE_KEY = "ab5651b609580550af4ca33ef0f6986ab7334f3906718e4fe889e86228f8e3ea";
         const ACCESS_PASSWORD = "zywcmw";
-        const MAX_MSG = 80;
+        // 树上同时展示最近的条数，更早的收入树下礼物箱；祝福总数不设上限
+        const RECENT_ON_TREE = 12;
 
         let messages = [];
         let busy = false;
@@ -394,12 +476,76 @@
             return {leftPct: (cx/300*100), topPct: (cy/450*100)};
         }
 
+        function fmtTime(ts){
+            if(!ts) return "";
+            const d = new Date(ts);
+            const p = n => String(n).padStart(2,"0");
+            return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        }
+
         function renderAll(){
             document.querySelectorAll(".ornament").forEach(o=>o.remove());
-            messages.forEach((item,i)=>addOrnament(item, i));
+            const recent = messages.slice(-RECENT_ON_TREE);
+            recent.forEach((item,i)=>addOrnament(item, i));
+            const archived = messages.slice(0, messages.length - RECENT_ON_TREE);
+            if(archived.length > 0){
+                giftBadge.textContent = archived.length;
+                giftBadge.classList.add("show");
+            }else{
+                giftBadge.classList.remove("show");
+            }
             emptyTip.style.display = messages.length ? "none" : "block";
             stats.textContent = messages.length ? `已挂上 ${messages.length} 份祝福 🎁` : "";
         }
+
+        function renderArchived(){
+            const archived = messages.slice(0, messages.length - RECENT_ON_TREE);
+            archList.innerHTML = "";
+            if(!archived.length){
+                archList.innerHTML = `<div class="arch-empty">礼物箱还空着，树上的祝福都还新鲜着呢～</div>`;
+                return;
+            }
+            archived.forEach(item=>{
+                const el = document.createElement("div");
+                el.className = "arch-item";
+                const name = document.createElement("div");
+                name.className = "a-name";
+                name.textContent = "🎅 " + (item.name || "神秘人");
+                el.appendChild(name);
+                if(unlocked){
+                    const text = document.createElement("div");
+                    text.className = "a-text"; text.textContent = item.text;
+                    el.appendChild(text);
+                    if(item.reply){
+                        const reply = document.createElement("div");
+                        reply.className = "a-reply";
+                        const rb = document.createElement("b"); rb.textContent = "小蚊子祝你：";
+                        reply.appendChild(rb); reply.appendChild(document.createTextNode(item.reply));
+                        el.appendChild(reply);
+                    }
+                    const t = document.createElement("div");
+                    t.className = "a-time"; t.textContent = fmtTime(item.time);
+                    el.appendChild(t);
+                }else{
+                    const hide = document.createElement("div");
+                    hide.className = "a-text"; hide.style.color = "#9a938a";
+                    hide.textContent = "（祝福内容已隐藏，解锁后查看）";
+                    el.appendChild(hide);
+                }
+                archList.appendChild(el);
+            });
+        }
+
+        function openGiftBox(){
+            renderArchived();
+            giftModal.classList.add("show");
+        }
+        function closeGiftBox(){
+            giftModal.classList.remove("show");
+        }
+        giftBox.onclick = openGiftBox;
+        modalClose.onclick = closeGiftBox;
+        giftModal.onclick = (e)=>{ if(e.target === giftModal) closeGiftBox(); };
 
         function bodyFor(type, color){
             if(type === "ball"){
@@ -568,7 +714,6 @@
             }
             messages.push({text:val, name:name, reply:reply, anonymous:anonCheck.checked,
                 time:Date.now(), ornament:chosen.type, color:chosen.color});
-            if(messages.length > MAX_MSG) messages = messages.slice(-MAX_MSG);
             renderAll();
             msgInput.value = "";
             nameInput.value = "";
@@ -621,7 +766,7 @@
 
         // ===== 背景音乐（WebAudio 合成，无需外部音频文件）=====
         let audioCtx = null, masterGain = null, musicOn = false, musicTimer = null;
-        const BEAT = 0.30;
+        const BEAT = 0.28;
         const MELODY = [
             [329.63,1],[329.63,1],[329.63,1.5],
             [329.63,1],[329.63,1],[329.63,1.5],
@@ -630,38 +775,39 @@
             [329.63,1],[329.63,1],[329.63,1],[329.63,0.5],[329.63,0.5],
             [293.66,1],[293.66,1],[329.63,1.5],[293.66,0.5],[392.00,2]
         ];
-        function playNote(freq, start, dur){
+        function playNote(freq, start, dur, vol, type){
             const o = audioCtx.createOscillator();
             const g = audioCtx.createGain();
-            o.type = "triangle"; o.frequency.value = freq;
+            o.type = type || "triangle"; o.frequency.value = freq;
             g.gain.setValueAtTime(0.0001, start);
-            g.gain.exponentialRampToValueAtTime(0.16, start+0.03);
+            g.gain.exponentialRampToValueAtTime(vol, start+0.04);
             g.gain.exponentialRampToValueAtTime(0.0001, start+dur*BEAT);
             o.connect(g); g.connect(masterGain);
             o.start(start); o.stop(start+dur*BEAT+0.05);
         }
         function scheduleMusic(){
-            let t = audioCtx.currentTime + 0.1; let i = 0;
+            let t = audioCtx.currentTime + 0.12; let i = 0;
             const loop = ()=>{
                 if(!musicOn) return;
                 const [f,d] = MELODY[i % MELODY.length];
-                playNote(f, t, d);
+                playNote(f, t, d, 0.22, "triangle");
+                playNote(f*2, t, d*0.5, 0.05, "sine");
                 t += d*BEAT; i++;
                 musicTimer = setTimeout(loop, d*BEAT*1000);
             };
             loop();
         }
-        musicBtn.onclick = ()=>{
+        musicBtn.onclick = async ()=>{
             if(!audioCtx){
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 masterGain = audioCtx.createGain();
-                masterGain.gain.gain.value = 0.9;
+                masterGain.gain.gain.value = 0.7;
                 masterGain.connect(audioCtx.destination);
             }
-            if(audioCtx.state === "suspended") audioCtx.resume();
             musicOn = !musicOn;
             if(musicOn){
                 musicBtn.classList.add("playing"); musicBtn.textContent = "🔇";
+                try{ if(audioCtx.state === "suspended") await audioCtx.resume(); }catch(e){}
                 scheduleMusic();
             }else{
                 musicBtn.classList.remove("playing"); musicBtn.textContent = "🎵";
