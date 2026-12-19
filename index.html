@@ -32,7 +32,11 @@
 
         /* 锁定 / 输入区 */
         .input-box{display:flex;gap:8px;margin-bottom:24px;max-width:600px;width:100%;flex-wrap:wrap;justify-content:center}
-        .input-box.locked{display:none}
+        .pick-area{margin-bottom:22px;max-width:600px;width:100%;text-align:center}
+        body.locked .pick-area{display:none}
+        body.locked .input-box .anon-row{display:none}
+        body.locked .name-input{display:none}
+        body.locked .input-box{gap:8px}
         .name-input{
             padding:12px 16px;border-radius:99px;border:none;outline:none;font-size:15px;
             width:150px;background:rgba(255,255,255,0.92);
@@ -202,7 +206,6 @@
         .arch-empty{padding:24px;text-align:center;color:#9a938a;font-size:13px}
 
         /* 挂饰 / 颜色选择 */
-        .pick-area{margin-bottom:22px;max-width:600px;width:100%;text-align:center}
         .pick-label{font-size:13px;color:#ffd9a0;margin-bottom:8px}
         .opt-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
         .opt{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:rgba(255,255,255,.15);font-size:19px;cursor:pointer;transition:.15s}
@@ -236,8 +239,7 @@
             <button id="sendBtn">挂上祝福</button>
         </div>
 
-        <div class="pick-area" id="ornamentPick">
-            <p class="pick-label">选一个挂饰挂到树上：</p>
+        <div class="pick-area" id="ornamentPick">            <p class="pick-label">选一个挂饰挂到树上：</p>
             <div class="opt-row">
                 <button type="button" class="opt active" data-type="ball" title="彩球">🔴</button>
                 <button type="button" class="opt" data-type="bell" title="铃铛">🔔</button>
@@ -375,6 +377,7 @@
         const giftModal = document.getElementById("giftModal");
         const archList = document.getElementById("archList");
         const modalClose = document.getElementById("modalClose");
+        let giftAuthed = sessionStorage.getItem("xmas_gift_authed") === "1";
 
         // 小蚊子随机回祝语（“小蚊子祝你：” + 下句）
         const REPLIES = [
@@ -425,6 +428,7 @@
 
         function applyUnlockUI(){
             unlockBtn.textContent = unlocked ? "✅ 已解锁（可查看 / 删除）" : "🔒 查看祝福 / 管理";
+            document.body.classList.toggle("locked", !unlocked);
             renderAll();
         }
 
@@ -516,7 +520,7 @@
                 name.className = "a-name";
                 name.textContent = "🎅 " + (item.name || "神秘人");
                 el.appendChild(name);
-                if(unlocked){
+                if(unlocked || giftAuthed){
                     const text = document.createElement("div");
                     text.className = "a-text"; text.textContent = item.text;
                     el.appendChild(text);
@@ -541,6 +545,16 @@
         }
 
         function openGiftBox(){
+            if(!giftAuthed){
+                const p = prompt("打开礼物箱需要管理口令：");
+                if(p === null) return;
+                if(p.trim() !== ACCESS_PASSWORD){
+                    alert("口令不正确，礼物箱暂时打不开～");
+                    return;
+                }
+                giftAuthed = true;
+                sessionStorage.setItem("xmas_gift_authed", "1");
+            }
             renderArchived();
             giftModal.classList.add("show");
         }
@@ -733,7 +747,9 @@
             if(p === null) return;
             if(p.trim() === ACCESS_PASSWORD){
                 unlocked = true;
+                giftAuthed = true;
                 sessionStorage.setItem("xmas_unlocked", "1");
+                sessionStorage.setItem("xmas_gift_authed", "1");
                 applyUnlockUI();
             }else{
                 alert("口令不正确，无法操作～");
