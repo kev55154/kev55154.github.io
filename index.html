@@ -151,13 +151,6 @@
             display:flex;align-items:center;justify-content:center;
         }
         .tag .close-tag:hover{background:#e7d3a3}
-        .ornament .del{
-            position:absolute;top:-8px;right:-8px;width:19px;height:19px;border:none;border-radius:50%;
-            background:#c0392b;color:#fff;font-size:12px;line-height:1;cursor:pointer;
-            display:none;align-items:center;justify-content:center;box-shadow:0 2px 5px #0006;z-index:5;
-        }
-        .ornament.unlocked .del{display:flex}
-        .ornament .del:hover{background:#922b21}
 
         .empty-tip{color:#ffd9a0;margin-top:14px;font-size:14px;opacity:0.8}
         .stats{margin-top:14px;color:#ffd700;font-size:13px;opacity:0.9}
@@ -444,7 +437,7 @@
         }
 
         function applyUnlockUI(){
-            unlockBtn.textContent = unlocked ? "✅ 已解锁（可查看 / 删除）" : "🔒 查看祝福 / 管理";
+            unlockBtn.textContent = unlocked ? "✅ 已解锁（可查看祝福）" : "🔒 查看祝福 / 管理";
             document.body.classList.toggle("locked", !unlocked);
             renderAll();
         }
@@ -696,10 +689,6 @@
             closeTag.title = "收起这条祝福";
             tag.appendChild(closeTag);
 
-            const del = document.createElement("button");
-            del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
-            del.onclick = (e)=>{ e.stopPropagation(); onDelete(index); };
-
             if(unlocked){
                 // 已解锁：吊牌默认收起，点击挂饰才展开这一条祝福
                 tag.style.display = "none";
@@ -720,20 +709,7 @@
 
             wrap.appendChild(str);
             wrap.appendChild(body);
-            wrap.appendChild(del);
             treeWrap.appendChild(wrap);
-        }
-
-        async function onDelete(index){
-            if(busy) return;
-            const item = messages[index];
-            if(!confirm(`确定删除这条祝福吗？\n“${item.text}”`)) return;
-            busy = true;
-            messages.splice(index, 1);
-            renderAll();
-            try{ await pushMessages(); }
-            catch(e){ setStatus("⚠ 删除失败，请检查网络后重试", true); loadMessages(); }
-            busy = false;
         }
 
         // 匿名勾选联动：勾选后隐藏/禁用名字框，统一显示“一个神秘的人”
