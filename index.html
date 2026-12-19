@@ -145,6 +145,12 @@
         .tag .reply b{color:#b8860b;font-style:normal}
         .tag.locked-tag{color:#9a938a;font-size:11px;text-align:center;padding:6px 10px}
         .tag.locked-name{color:#6b6358;font-size:11.5px;text-align:center;padding:6px 10px}
+        .tag .close-tag{
+            position:absolute;top:5px;right:6px;width:18px;height:18px;border:none;border-radius:50%;
+            background:#f1e4c2;color:#7a5a10;font-size:12px;line-height:1;cursor:pointer;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .tag .close-tag:hover{background:#e7d3a3}
         .ornament .del{
             position:absolute;top:-8px;right:-8px;width:19px;height:19px;border:none;border-radius:50%;
             background:#c0392b;color:#fff;font-size:12px;line-height:1;cursor:pointer;
@@ -197,9 +203,16 @@
             background:#fff;border:1px solid #eee2c6;border-radius:12px;padding:10px 12px;
             box-shadow:0 2px 6px #0002;
         }
-        .arch-item .a-name{font-weight:bold;color:#c0392b;font-size:12px;margin-bottom:3px;cursor:pointer;display:flex;align-items:center;gap:6px}
+        .arch-item .a-name{font-weight:bold;color:#c0392b;font-size:12px;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+        .arch-item .a-name .name-label{flex:1;cursor:pointer}
         .arch-item .a-name::before{content:"›";color:#b8860b;font-weight:bold;transition:transform .15s}
         .arch-item.expanded .a-name::before{transform:rotate(90deg)}
+        .arch-item .close-item{
+            width:20px;height:20px;border:none;border-radius:50%;background:#f1e4c2;color:#7a5a10;
+            font-size:12px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;
+        }
+        .arch-item.expanded .close-item{display:flex}
+        .arch-item .close-item:hover{background:#e7d3a3}
         .arch-item .a-detail{display:none}
         .arch-item.expanded .a-detail{display:block}
         .arch-item .a-text{font-size:12.5px;line-height:1.55;word-break:break-all}
@@ -522,7 +535,15 @@
                 el.className = "arch-item";
                 const name = document.createElement("div");
                 name.className = "a-name";
-                name.textContent = "🎅 " + (item.name || "神秘人");
+                const nameLabel = document.createElement("span");
+                nameLabel.className = "name-label";
+                nameLabel.textContent = "🎅 " + (item.name || "神秘人");
+                const closeItem = document.createElement("button");
+                closeItem.className = "close-item";
+                closeItem.textContent = "✕";
+                closeItem.title = "收起这条祝福";
+                name.appendChild(nameLabel);
+                name.appendChild(closeItem);
                 el.appendChild(name);
                 if(unlocked || giftAuthed){
                     const detail = document.createElement("div");
@@ -541,7 +562,8 @@
                     t.className = "a-time"; t.textContent = fmtTime(item.time);
                     detail.appendChild(t);
                     el.appendChild(detail);
-                    name.onclick = ()=>{ el.classList.toggle("expanded"); };
+                    nameLabel.onclick = ()=>{ el.classList.toggle("expanded"); };
+                    closeItem.onclick = (e)=>{ e.stopPropagation(); el.classList.remove("expanded"); };
                 }else{
                     const hide = document.createElement("div");
                     hide.className = "a-text"; hide.style.color = "#9a938a";
@@ -668,6 +690,12 @@
                 tag.appendChild(reply);
             }
 
+            const closeTag = document.createElement("button");
+            closeTag.className = "close-tag";
+            closeTag.textContent = "✕";
+            closeTag.title = "收起这条祝福";
+            tag.appendChild(closeTag);
+
             const del = document.createElement("button");
             del.className = "del"; del.textContent = "✕"; del.title = "删除这条祝福";
             del.onclick = (e)=>{ e.stopPropagation(); onDelete(index); };
@@ -678,6 +706,7 @@
                 wrap.appendChild(tag);
                 body.classList.add("clickable");
                 body.onclick = ()=>{ tag.style.display = tag.style.display === "none" ? "" : "none"; };
+                closeTag.onclick = (e)=>{ e.stopPropagation(); tag.style.display = "none"; };
             }else{
                 // 未解锁：外面只显示挂饰；点击图标只显示是谁挂的（From：名字），祝福正文仍隐藏
                 const nameTag = document.createElement("div");
